@@ -26,8 +26,15 @@ const DESTINATIONS = [
   ['Agadir', 'Beachfront escapes', 'https://images.pexels.com/photos/28976474/pexels-photo-28976474.jpeg?auto=compress&cs=tinysrgb&w=800'],
   ['Atlas Retreats', 'Pools & mountain views', 'https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=800'],
 ];
-const SectionHead = ({ eyebrow, title, sub }) => (
-  <div className="section-head"><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{sub && <p>{sub}</p>}</div>
+const SectionHead = ({ eyebrow, title, sub, num }) => (
+  <div className="section-head">{num && <span className="section-num" aria-hidden="true">{num}</span>}
+    <div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{sub && <p>{sub}</p>}</div></div>
+);
+const Marquee = ({ items }) => (
+  <div className="marquee" aria-hidden="true"><div className="marquee-track">
+    {[0, 1].map(k => <span className="marquee-seq" key={k}>{items.map((t, i) =>
+      <span className="marquee-item" key={i}>{t}<i>✦</i></span>)}</span>)}
+  </div></div>
 );
 
 export default function App() {
@@ -176,9 +183,10 @@ export default function App() {
       <aside className="sidebar">
         <div className="logo"><span className="logo-mark">B</span> Bookora</div>
         <p className="nav-label">Hotel booking</p>
-        <nav>{nav.map(([key, label, icon]) => (
+        <nav>{nav.map(([key, label, icon], i) => (
           <a key={key} href="#" className={view === key ? 'active' : ''}
              onClick={(e) => { e.preventDefault(); setView(key); }}>
+            <span className="nav-num">{String(i + 1).padStart(2, '0')}</span>
             <span className="nav-icon">{icon}</span>{label}
           </a>))}
         </nav>
@@ -240,7 +248,7 @@ function Auth({ onDemo, onAuth }) {
       <div className="auth-photo" style={{ backgroundImage: `url(${loginPhoto})` }}>
         <div className="auth-photo-overlay">
           <div className="logo light"><span className="logo-mark">B</span> Bookora</div>
-          <span className="eyebrow light">BOOKORA HOTELS · MOROCCO</span><h1>Stay somewhere<br /><em>beautiful.</em></h1>
+          <span className="eyebrow light">Nº 01 — Bookora Hotels · Morocco</span><h1>Stay somewhere<br /><em>beautiful.</em></h1>
           <p>Hotel booking platform — React frontend, Laravel API, MySQL database.</p>
           <div className="auth-chips"><span>12 rooms</span><span>Morocco</span><span>MAD pricing</span></div>
         </div>
@@ -280,7 +288,7 @@ function Dashboard({ stats, go }) {
     ['Guests', stats.guests, 'registered accounts', '◎'],
   ];
   return (<>
-    <header className="topbar"><div><span className="eyebrow">Overview</span><h1>Dashboard</h1><p>Bookora hotel overview</p></div>
+    <header className="topbar"><div><span className="eyebrow">Nº 01 — Overview</span><h1>The <em>dashboard</em></h1><p>Bookora hotel overview</p></div>
       <button className="btn primary" onClick={() => go('explore')}>New booking</button></header>
     <section className="kpis">{kpis.map(([label, value, sub, icon]) => (
       <div className="kpi" key={label}><span className="kpi-icon">{icon}</span>
@@ -337,7 +345,7 @@ function Explore({ rooms, bookings, onSelect }) {
   return (<>
     <section className="hero" style={{ backgroundImage: `url(${heroPhoto})` }}>
       <div className="hero-overlay">
-        <span className="hero-kicker">✦ BOOKORA HOTELS · MOROCCO</span>
+        <span className="hero-kicker">✦ The Hotel Issue — Bookora · Morocco</span>
         <h1>Find your <em>perfect</em> room</h1>
         <p>{rooms.length} rooms from single to royal suite — real availability, instant booking, breakfast included.</p>
         <div className="hero-chips"><span>★ 4.6 guest rating</span><span>Free cancellation</span><span>Pool & spa</span><span>Best price in MAD</span></div>
@@ -352,7 +360,8 @@ function Explore({ rooms, bookings, onSelect }) {
         </div>
       </div>
     </section>
-    <SectionHead eyebrow="Our rooms" title="Rooms & suites" sub="Hand-picked rooms with real photos, honest prices and instant confirmation." />
+    <Marquee items={['Marrakech', 'Chefchaouen', 'Agadir', 'Atlas Retreats', 'Breakfast included', 'Free cancellation', 'Pool & spa']} />
+    <SectionHead num="01" eyebrow="Our rooms" title={<>Rooms &amp; <em>suites</em></>} sub="Hand-picked rooms with real photos, honest prices and instant confirmation." />
     <div className="chips">
       {['all', 'single', 'double', 'suite', 'family'].map(t => (
         <button key={t} className={`chip ${type === t ? 'active' : ''}`} onClick={() => setType(t)}>
@@ -386,7 +395,7 @@ function Explore({ rooms, bookings, onSelect }) {
       {filtered.length === 0 && <p className="muted">No rooms match — try different dates or fewer guests.</p>}
     </section>
 
-    <SectionHead eyebrow="Guest favourites" title="Top-rated stays" sub="The rooms our guests love most, rated after every stay." />
+    <SectionHead num="02" eyebrow="Guest favourites" title={<>Top-rated <em>stays</em></>} sub="The rooms our guests love most, rated after every stay." />
     <section className="featured-strip">
       {[...rooms].sort((a, b) => (b.average_rating || 0) - (a.average_rating || 0)).slice(0, 3).map(room => (
         <article className="featured-card" key={room.id} onClick={() => onSelect(room)}>
@@ -399,7 +408,7 @@ function Explore({ rooms, bookings, onSelect }) {
         </article>))}
     </section>
 
-    <SectionHead eyebrow="Destinations" title="Where to next?" sub="From the medina to the Atlantic — Bookora stays across Morocco." />
+    <SectionHead num="03" eyebrow="Destinations" title={<>Where to <em>next?</em></>} sub="From the medina to the Atlantic — Bookora stays across Morocco." />
     <section className="destination-strip">
       {DESTINATIONS.map(([name, sub, img]) => (
         <article className="destination-card" key={name}>
